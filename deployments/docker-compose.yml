@@ -1,0 +1,89 @@
+services:
+  server:
+    build:
+      context: ..
+      dockerfile: Dockerfile.server
+    image: kontrol/server:dev
+    ports:
+      - "9080:8080"
+    environment:
+      KONTROL_DB_URL: postgres://kontrol:kontrol@postgres:5432/kontrol?sslmode=disable
+      KONTROL_SECRET_KEY: dev-secret-change-in-prod
+      KONTROL_OVERLAY_SUBNET: 10.42.0.0/16
+      KONTROL_LOG_LEVEL: debug
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ../migrations:/migrations
+    restart: unless-stopped
+    networks:
+      - kontrol-internal
+
+  ui:
+    build:
+      context: ..
+      dockerfile: Dockerfile.ui
+    image: kontrol/ui:dev
+    ports:
+      - "3000:80"
+    depends_on:
+      - server
+    networks:
+      - kontrol-internal
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: kontrol
+      POSTGRES_USER: kontrol
+      POSTGRES_PASSWORD: kontrol
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kontrol"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - kontrol-internal
+
+  redis:
+    image: redis:7.4-alpine
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - kontrol-internal
+
+  dns:
+    image: kontrol/dns:dev
+    build:
+      context: ..
+      dockerfile: Dockerfile.dns
+    ports:
+      - "5353:53/udp"
+      - "5353:53/tcp"
+    environment:
+      KONTROL_SERVER_URL: http://server:8080
+      KONTROL_API_KEY: infra-dns-key
+    depends_on:
+      - server
+    networks:
+      - kontrol-internal
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  redis-data:
+
+networks:
+  kontrol-internal:
+    driver: bridge

@@ -1,0 +1,51 @@
+# Binaries
+/bin/
+kontrol-server
+kontrol-agent
+kontrol-compose
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Test
+*.test
+*.out
+coverage.html
+coverage.txt
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Go
+vendor/
+
+# Frontend
+web/node_modules/
+web/dist/
+web/.vite/
+
+# Docker
+*.log
+
+# Migrations state
+/tmp/
+
+# Claude Code
+.claude/
+
+# Internal specs
+prompt.md

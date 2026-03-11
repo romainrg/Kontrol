@@ -1,0 +1,33 @@
+version: '3.9'
+
+services:
+  server:
+    image: kontrol/server:${KONTROL_VERSION:-latest}
+    environment:
+      KONTROL_DB_URL: ${KONTROL_DB_URL}
+      KONTROL_SECRET_KEY: ${KONTROL_SECRET_KEY}
+      KONTROL_LOG_LEVEL: info
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 1G
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "3"
+
+  ui:
+    image: kontrol/ui:${KONTROL_VERSION:-latest}
+
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - /data/kontrol/postgres:/var/lib/postgresql/data
+
+  redis:
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD}
+    volumes:
+      - /data/kontrol/redis:/data

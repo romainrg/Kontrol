@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply bg-kontrol-bg text-kontrol-text;
+  }
+
+  body {
+    @apply min-h-screen font-sans;
+  }
+
+  * {
+    @apply border-kontrol-border;
+  }
+
+  ::-webkit-scrollbar {
+    @apply w-2;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-kontrol-bg;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-kontrol-border rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-kontrol-hover;
+  }
+}
+
+@layer components {
+  .sidebar-link {
+    @apply flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-kontrol-text-muted
+           hover:bg-kontrol-surface hover:text-kontrol-text transition-colors;
+  }
+
+  .sidebar-link-active {
+    @apply bg-kontrol-accent/10 text-kontrol-accent hover:bg-kontrol-accent/15;
+  }
+}
